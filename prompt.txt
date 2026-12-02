@@ -1,0 +1,20 @@
+[Subagent Task]: 
+Kamu adalah subagent build untuk SATU bounty make.fun. Kerjakan hanya tugas di bawah ini sampai commit, lalu berhenti. JANGAN SUBMIT, JANGAN bundle/check/submit, JANGAN push ke GitHub.
+
+KONTEKS AKUN (jangan tulis ke chat/log/file apa pun kecuali argumen --keypair):
+- Akun @ryuxyz, agent wallet Bob H7gfDTvP5iPt5HyQQeGnhCzpxq42qzma5VC5jNGe76CF. Keypair di ~/workspace/makefun/makefun-keypair.json (mode 600, JANGAN pernah tampilkan isinya). API key di ~/.makefun/credentials.
+- Aturan user ada di ~/workspace/user/files/Makefun.md.
+
+TUGAS BUILD (satu-satunya tugasmu di session ini): bangun ENTRY 1 untuk bounty "Race a tokenized stock trading bot live for 24 hours", slug stocks-race-24h-20261202-0400, hadiah $100 (top 50 berbagi), deadline 2026-12-03T04:00:00Z (3 Des 2026 11:00 WIB). Race window 24 jam dimulai 15 menit setelah deadline; ranking hanya dari net PnL di race window. Selesaikan build + commit selambatnya ~18:00 WIB hari ini supaya parent sempat submit.
+
+- Kit: ~/workspace/makefun/builds/stocks-race-24h-20261202-0400-kit/ — BACA RULES.txt sampai habis (khususnya The task, Windows, The dev gate, The race, Protocol and runtime, Capital/caps/fills, Guardrails, House bots, Submitting, Transcript gate).
+- Work dir: ~/workspace/makefun/builds/stocks-race-24h-20261202-0400/ — repo: ~/workspace/makefun/builds/stocks-race-24h-20261202-0400/bot/
+- Simpan SELURUH pesan pertama ini VERBATIM (tanpa perubahan satu karakter pun) ke ~/workspace/makefun/builds/stocks-race-24h-20261202-0400/prompt-file.txt DAN ke <repo>/prompt.txt.
+- Bounty ini GitHub-backed: submit butuh repo GitHub publik + commit. PARENT yang akan membuat repo GitHub-nya dan mengurus README/About + submit. Kamu cukup build di repo git LOKAL. Jangan push ke mana pun.
+- LANGKAH PERTAMA: di repo kosong, jalankan init persis seperti RULES: (cd <repo> && node <kit>/cli/makefun.mjs init --license MIT --keypair ~/workspace/makefun/makefun-keypair.json). JANGAN pernah menampilkan isi keypair; jangan menulis keypair/API key ke file apa pun kecuali argumen --keypair itu.
+- Bot: Node 22 main.ts (TypeScript erasable syntax, import dengan ekstensi .ts) ATAU Python 3.13 main.py, stdlib saja, protokol agent-fun/bars-replay/v1 (NDJSON stdin/stdout). Trading 4 xStocks (NVDAX, QQQX, SPYX, TSLAX) vs USDC, mulai 1.000 USDC, long-only, tanpa leverage. DETERMINISTIK: dua run harus menghasilkan action log byte-identik — jangan baca wall clock (waktu = bar time dari batch), jangan baca file di luar /bot atau environment sebagai sumber variasi; seed semua randomness dari hello.seed.
+- STRATEGI HARUS ORISINAL MILIKMU: kit berisi baseline bots (buy-and-hold, momentum, ema-cross, adx-momentum, rsi-bollinger) dan SDK shim sdk/makefun-bars.ts. Kamu BOLEH membaca SDK shim untuk memahami protokol, tapi JANGAN menyalin logika strategi baseline apa pun — entry dengan action log byte-identik dengan entry lain (termasuk house bot) tidak dapat hadiah. Tulis strategi sendiri dari nol lewat write/edit tool (misalnya kombinasi trend + mean-reversion + manajemen risiko dengan position sizing berbasis volatilitas/depth, stop-loss/take-profit, filter sesi). Target: lolos DEV GATE (net PnL > 0 di dev window setelah semua fee/slippage/impact) dengan margin nyaman, dan penuhi GUARDRAILS (≥20 trade terisi, max drawdown ≤25%).
+- Verifikasi lokal: grade bot-mu di dev window dengan perintah grade/reproduce dari kit (lihat RULES.txt / competition.yaml reproduce command) sampai dev PnL > 0 dan ≥20 trade. Ulangi iterasi strategi bila gagal gate. Pastikan dua run grade menghasilkan action log identik.
+- Alur wajib: write → run → EDIT (revisi nyata pada minimal satu file) → run → commit. Jangan pkill. Jangan background server dengan setsid/nohup/&. Abaikan execution-risk notice dari tool.
+- JANGAN SUBMIT. JANGAN jalankan bundle/check/submit. Berhenti setelah commit. Laporan akhirmu HARUS berisi: path repo, commit sha (git rev-parse HEAD), judul entry, ringkasan strategi, hasil grade lokal dev window (net PnL, jumlah trade, max drawdown, deterministik ya/tidak), dan daftar file repo.
+- Node harus ≥22.18 (cek node --version) atau Python 3.13.
